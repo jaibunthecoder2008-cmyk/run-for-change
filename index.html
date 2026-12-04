@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run For Change</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  background: #e8f5e9;
+  color: #17452c;
+}
+header {
+  background: #176b45;
+  color: white;
+  padding: 18px;
+}
+h1 { margin: 0; }
+#game {
+  height: 300px;
+  margin: 15px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #176b45;
+  border-radius: 12px;
+  background: linear-gradient(#87ceeb 68%, #78bd55 68%);
+}
+#player {
+  position: absolute;
+  left: 45px;
+  bottom: 20px;
+  font-size: 42px;
+}
+#ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 20px;
+  background: #795638;
+}
+.item {
+  position: absolute;
+  bottom: 20px;
+  font-size: 30px;
+}
+button {
+  background: #176b45;
+  color: white;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 9px;
+  font-size: 17px;
+  margin: 6px;
+}
+#message { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌍 RUN FOR CHANGE</h1>
+<p>Run Today. Change Tomorrow!</p>
+</header>
+
+<h3>Help Arun Build a Better Society!</h3>
+<h3>⭐ Score: <span id="score">0</span></h3>
+
+<div id="game">
+  <div id="player">🏃</div>
+  <div id="ground"></div>
+</div>
+
+<button onclick="startGame()">START GAME</button>
+<button onclick="jump()">JUMP</button>
+
+<p id="message">Collect good deeds and avoid problems!</p>
+
+<script>
+let score = 0;
+let running = false;
+let jumping = false;
+let items = [];
+let timer;
+let player = document.getElementById("player");
+let game = document.getElementById("game");
+
+function jump() {
+  if (!running || jumping) return;
+  jumping = true;
+  player.style.bottom = "125px";
+
+  setTimeout(() => {
+    player.style.bottom = "20px";
+    setTimeout(() => jumping = false, 350);
+  }, 350);
+}
+
+function startGame() {
+  clearInterval(timer);
+  items.forEach(item => item.element.remove());
+  items = [];
+  score = 0;
+  running = true;
+  jumping = false;
+
+  player.style.bottom = "20px";
+  document.getElementById("score").textContent = "0";
+  document.getElementById("message").textContent =
+    "Help society! Your journey begins!";
+
+  let nextItem = 0;
+
+  timer = setInterval(() => {
+    if (!running) return;
+
+    nextItem++;
+
+    if (nextItem % 2 === 0) {
+      createItem("📚", true);
+    } else {
+      createItem("🗑️", false);
+    }
+
+    items.forEach(item => {
+      item.x -= 4;
+      item.element.style.left = item.x + "px";
+
+      let playerHit = item.x < 100 && item.x > 25;
+
+      if (playerHit && !item.done) {
+        if (item.good) {
+          score += 10;
+          document.getElementById("message").textContent =
+            "Great! You collected a good deed!";
+          item.done = true;
+        } else if (!jumping) {
+          endGame();
+        }
+      }
+
+      if (item.x < -40) {
+        item.element.remove();
+      }
+    });
+
+    items = items.filter(item => item.x >= -40);
+    document.getElementById("score").textContent = score;
+  }, 30);
+}
+
+function createItem(symbol, good) {
+  let element = document.createElement("div");
+  element.className = "item";
+  element.textContent = symbol;
+  element.style.left = game.clientWidth + "px";
+  game.appendChild(element);
+
+  items.push({
+    element: element,
+    x: game.clientWidth,
+    good: good,
+    done: false
+  });
+}
+
+function endGame() {
+  running = false;
+  clearInterval(timer);
+  document.getElementById("message").textContent =
+    "Game Over! Your score: " + score +
+    ". Try again and make a difference!";
+}
+</script>
+
+</body>
+</html>
